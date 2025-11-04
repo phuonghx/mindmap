@@ -205,12 +205,21 @@ function update(source, root) {
         .style("font-size", d => d.depth === 0 ? "16px" : ((d.children || d._children) ? "13px" : "12px"))
         .style("font-weight", d => d.depth === 0 || (d.children || d._children) ? "600" : "400");
 
-    // Cập nhật kích thước thẻ rect (SAU KHI font đã được áp dụng)
+    // Cập nhật text anchor và x position
+    nodeUpdate.select('text')
+        .attr("x", d => (d.children || d._children) ? 0 : 12)
+        .attr("text-anchor", d => (d.children || d._children) ? "middle" : "start");
+
+    // Cập nhật văn bản (set text trước khi tính bbox)
+    nodeUpdate.select('text')
+        .text(d => d.data.data.name);
+
+    // Cập nhật kích thước thẻ rect (SAU KHI text đã được set)
     nodeUpdate.each(function (d) {
         if (!(d.children || d._children)) return; // Chỉ làm cho node cha hoặc lá có con
         const textElement = d3.select(this).select('text');
         const bbox = textElement.node().getBBox();
-        const padding = 10; // Tăng padding từ 8 lên 10 để đảm bảo text không bị sát viền
+        const padding = 12; // Tăng padding để đảm bảo text không tràn
 
         // Tính toán kích thước với padding
         d.bboxWidth = bbox.width + (padding * 2);
@@ -225,14 +234,8 @@ function update(source, root) {
             .attr("height", d.bboxHeight);
     });
 
-    // Cập nhật text anchor và x position
+    // Transition cho text opacity và fill
     nodeUpdate.select('text')
-        .attr("x", d => (d.children || d._children) ? 0 : 12)
-        .attr("text-anchor", d => (d.children || d._children) ? "middle" : "start");
-
-    // Cập nhật văn bản
-    nodeUpdate.select('text')
-        .text(d => d.data.data.name)
         .transition(t)
         .style("opacity", 1)
         .attr("fill", d => getNodePalette(d).dark);
