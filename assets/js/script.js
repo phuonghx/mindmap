@@ -126,8 +126,8 @@ function update(source, root) {
         .attr("class", d => "node" + ((d.children || d._children) ? "" : " leaf") + (d.depth === 0 ? " root-node" : ""))
         .attr("transform", `translate(${source.y0},${source.x0})`)
         .on("click", toggleChildren)
-        .on("mouseenter", function(event, d) { highlightPath(event, d); showButtons(event, d); })
-        .on("mouseleave", function(event, d) { unhighlightPath(event, d); hideButtons(event, d); })
+        .on("mouseenter", function(event, d) { highlightPath(event, d); })
+        .on("mouseleave", function(event, d) { unhighlightPath(event, d); })
         .call(d3.drag()
             .on("start", dragStarted)
             .on("drag", dragged)
@@ -157,7 +157,7 @@ function update(source, root) {
     // Thêm group cho buttons (chỉ có nút edit)
     const buttonGroup = nodeEnter.append("g")
         .attr("class", "buttons")
-        .style("display", "none");
+        .style("display", "block");
 
     // Nút edit với SVG icon
     const editBtn = buttonGroup.append("g")
@@ -166,16 +166,16 @@ function update(source, root) {
         .on("click", openEditMenu);
 
     editBtn.append("circle")
-        .attr("r", 14)
+        .attr("r", 20)
         .attr("fill", "#6c757d")
         .attr("stroke", "#fff")
-        .attr("stroke-width", 2);
+        .attr("stroke-width", 1);
 
     // SVG icon cho edit (bút chì)
     editBtn.append("path")
-        .attr("d", "M-4,-2 L4,2 M-4,2 L4,-2")
+        .attr("d", "M-8,-4 L8,4 M-8,4 L8,-4")
         .attr("stroke", "#fff")
-        .attr("stroke-width", 2)
+        .attr("stroke-width", 1)
         .attr("stroke-linecap", "round")
         .style("pointer-events", "none");
 
@@ -242,7 +242,7 @@ function update(source, root) {
 
     // Cập nhật vị trí buttons
     nodeUpdate.select('.buttons .edit-btn')
-        .attr("transform", d => `translate(${(d.children || d._children) ? d.bboxWidth/2 : 6}, ${(d.children || d._children) ? -d.bboxHeight/2 : -6})`);
+        .attr("transform", d => `translate(${(d.children || d._children) ? (d.bboxWidth/2 - 5): 6}, ${(d.children || d._children) ? (-d.bboxHeight/2 + 5) : -6})`);
 
 
     // 3.3. Node EXIT (Xóa các node cũ)
@@ -360,18 +360,6 @@ function unhighlightPath(event, d) {
     // Xóa tất cả các class highlight và dimmed
     g.selectAll('.node').classed('dimmed', false).classed('highlighted', false);
     g.selectAll('.link').classed('dimmed', false).classed('highlighted', false).classed('animated', false);
-}
-
-// --- HÀM MỚI: Hiển thị buttons ---
-function showButtons(event, d) {
-    if (d.depth === 0) return; // Không hiển thị cho root
-    d3.select(event.currentTarget).select('.buttons').style('display', 'block');
-}
-
-// --- HÀM MỚI: Ẩn buttons ---
-function hideButtons(event, d) {
-    if (event.relatedTarget && event.currentTarget.contains(event.relatedTarget)) return;
-    d3.select(event.currentTarget).select('.buttons').style('display', 'none');
 }
 
 // --- HÀM MỚI: Mở menu chỉnh sửa ---

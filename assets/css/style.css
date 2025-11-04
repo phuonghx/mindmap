@@ -105,6 +105,15 @@ svg {
 }
 
 /* Hover effect cho edit button */
+.edit-btn {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.edit-btn:hover {
+  opacity: 1;
+}
+
 .edit-btn:hover circle {
   fill: #495057;
 }
