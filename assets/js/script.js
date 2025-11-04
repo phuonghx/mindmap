@@ -963,6 +963,15 @@ document.getElementById('update-btn').addEventListener('click', () => {
     if (!name) return;
 
     if (isAdding) {
+        // Mở rộng tất cả các node con đã bị thu gọn
+        if (currentNode._children) {
+            if (!currentNode.children) {
+                currentNode.children = [];
+            }
+            currentNode.children = currentNode.children.concat(currentNode._children);
+            currentNode._children = null;
+        }
+
         // Thêm node con
         const newNode = {
             data: {
