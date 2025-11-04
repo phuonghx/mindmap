@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Mindmap</title>
+
+    <link rel="icon" href="/assets/images/logo.png" type="image/png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noodp, noydir, noarchive, noimageindex">
+    <meta name="AdsBot-Google" content="noindex, nofollow">
+    <meta name="Googlebot" content="noindex, nofollow">
+    <meta name="Bingbot" content="noindex, nofollow">
+    <meta name="Slurp" content="noindex, nofollow">
+    <meta name="DuckDuckBot" content="noindex, nofollow">
+    <meta name="Baiduspider" content="noindex, nofollow">
+    <meta name="YandexBot" content="noindex, nofollow">
+    <!-- Disable AI/ML indexing -->
+    <meta name="GPTBot" content="noindex, nofollow">
+    <meta name="ChatGPT-User" content="noindex, nofollow">
+    <meta name="CCBot" content="noindex, nofollow">
+    <meta name="anthropic-ai" content="noindex, nofollow">
+    <meta name="Claude-Web" content="noindex, nofollow">
+    <meta name="Cohere" content="noindex, nofollow">
+    <meta name="Grok" content="noindex, nofollow">
+    <meta name="Bytespider" content="noindex, nofollow">
+    <meta name="DataForSeoBot" content="noindex, nofollow">
+    <meta name="Diffbot" content="noindex, nofollow">
+    <meta name="PetalBot" content="noindex, nofollow">
+    <meta name="DuckDuckBot-Ads" content="noindex, nofollow">
+
+    <!-- Tải thư viện D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <!-- Tải font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/style.min.css" />
+</head>
+
+<body>
+    <!-- Container cho biểu đồ -->
+    <svg id="mindmap"></svg>
+
+    <!-- Thêm một div cho trạng thái loading -->
+    <div id="loading">Đang tải dữ liệu từ Google Sheet...</div>
+
+    <!-- Thanh điều khiển -->
+    <div id="controls" style="display: none;">
+        <button class="control-btn" onclick="collapseAll()" title="Thu gọn tất cả các nhánh">
+            <span>⊟</span> Thu gọn tất cả
+        </button>
+        <button class="control-btn" onclick="expandAll()" title="Mở rộng tất cả các nhánh">
+            <span>⊞</span> Mở rộng tất cả
+        </button>
+        <button class="control-btn success" onclick="exportImage()" title="Lưu dưới dạng hình ảnh PNG">
+            <span>📷</span> Xuất ảnh PNG
+        </button>
+        <button class="control-btn secondary" onclick="exportPDF()" title="Lưu dưới dạng PDF">
+            <span>📄</span> Xuất PDF
+        </button>
+    </div>
+
+    <script src="/assets/js/script.min.js"></script>
+</body>
+
+</html>
