@@ -20,6 +20,8 @@ const loadingText = d3.select("#loading");
 
 // THÊM MỚI: Biến toàn cục cho layout và dữ liệu gốc
 let dataRoot;
+let currentNode = null; // Biến lưu node đang chỉnh sửa
+let isAdding = false; // Biến để phân biệt thêm hay sửa
 // SỬA ĐỔI: Tăng khoảng cách dọc (trục x) giữa các node từ 30 lên 40
 const tree = d3.tree().nodeSize([40, 250]);
 const transitionDuration = 750; // Tốc độ animation
@@ -121,39 +123,67 @@ function update(source, root) {
 
     // 3.1. Node ENTER (Tạo các node mới)
     const nodeEnter = node.enter().append("g")
-        .attr("class", d => "node" + (d.data.data.name.includes("(Nhóm") ? "" : " leaf"))
+        .attr("class", d => "node" + ((d.children || d._children) ? "" : " leaf") + (d.depth === 0 ? " root-node" : ""))
         .attr("transform", `translate(${source.y0},${source.x0})`)
         .on("click", toggleChildren)
-        .on("mouseenter", highlightPath)
-        .on("mouseleave", unhighlightPath)
+        .on("mouseenter", function(event, d) { highlightPath(event, d); showButtons(event, d); })
+        .on("mouseleave", function(event, d) { unhighlightPath(event, d); hideButtons(event, d); })
         .call(d3.drag()
             .on("start", dragStarted)
             .on("drag", dragged)
             .on("end", dragEnded));
 
-    // Thêm vòng tròn (cho lá)
-    nodeEnter.filter(d => !d.data.children)
+    // Thêm vòng tròn (cho lá không có con)
+    nodeEnter.filter(d => !(d.children || d._children))
         .append("circle")
         .attr("r", 0); // Bắt đầu từ 0
 
     // Thêm văn bản
     const textElements = nodeEnter.append("text")
         .attr("dy", "0")
-        .attr("x", d => d.data.children ? 0 : 12)
-        .attr("text-anchor", d => d.data.children ? "middle" : "start")
+        .attr("x", d => (d.children || d._children) ? 0 : 12)
+        .attr("text-anchor", d => (d.children || d._children) ? "middle" : "start")
         .text(d => d.data.data.name)
         .style("opacity", 0); // Bắt đầu từ 0
 
-    // Thêm thẻ (cho cha)
-    nodeEnter.filter(d => d.data.children)
+    // Thêm thẻ (cho cha hoặc lá có con)
+    nodeEnter.filter(d => d.children || d._children)
         .insert("rect", "text")
         .attr("ry", 8)
         .attr("rx", 8)
         .attr("width", 0) // Bắt đầu từ 0
         .attr("height", 0); // Bắt đầu từ 0
 
+    // Thêm group cho buttons (chỉ có nút edit)
+    const buttonGroup = nodeEnter.append("g")
+        .attr("class", "buttons")
+        .style("display", "none");
+
+    // Nút edit với SVG icon
+    const editBtn = buttonGroup.append("g")
+        .attr("class", "edit-btn")
+        .style("cursor", "pointer")
+        .on("click", openEditMenu);
+
+    editBtn.append("circle")
+        .attr("r", 14)
+        .attr("fill", "#6c757d")
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 2);
+
+    // SVG icon cho edit (bút chì)
+    editBtn.append("path")
+        .attr("d", "M-4,-2 L4,2 M-4,2 L4,-2")
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 2)
+        .attr("stroke-linecap", "round")
+        .style("pointer-events", "none");
+
     // 3.2. Node UPDATE (Cập nhật các node hiện có)
     const nodeUpdate = node.merge(nodeEnter);
+
+    // Cập nhật class dựa trên có con hay không
+    nodeUpdate.attr("class", d => "node" + ((d.children || d._children) ? "" : " leaf") + (d.depth === 0 ? " root-node" : ""));
 
     // Di chuyển node đến vị trí mới
     nodeUpdate.transition(t)
@@ -172,12 +202,12 @@ function update(source, root) {
 
     // Style font chữ (áp dụng TRƯỚC khi tính bbox)
     nodeUpdate.select("text")
-        .style("font-size", d => d.depth === 0 ? "16px" : (d.data.children ? "13px" : "12px"))
-        .style("font-weight", d => d.depth === 0 || d.data.children ? "600" : "400");
+        .style("font-size", d => d.depth === 0 ? "16px" : ((d.children || d._children) ? "13px" : "12px"))
+        .style("font-weight", d => d.depth === 0 || (d.children || d._children) ? "600" : "400");
 
     // Cập nhật kích thước thẻ rect (SAU KHI font đã được áp dụng)
     nodeUpdate.each(function (d) {
-        if (!d.data.children) return; // Chỉ làm cho node cha
+        if (!(d.children || d._children)) return; // Chỉ làm cho node cha hoặc lá có con
         const textElement = d3.select(this).select('text');
         const bbox = textElement.node().getBBox();
         const padding = 10; // Tăng padding từ 8 lên 10 để đảm bảo text không bị sát viền
@@ -195,11 +225,21 @@ function update(source, root) {
             .attr("height", d.bboxHeight);
     });
 
+    // Cập nhật text anchor và x position
+    nodeUpdate.select('text')
+        .attr("x", d => (d.children || d._children) ? 0 : 12)
+        .attr("text-anchor", d => (d.children || d._children) ? "middle" : "start");
+
     // Cập nhật văn bản
     nodeUpdate.select('text')
+        .text(d => d.data.data.name)
         .transition(t)
         .style("opacity", 1)
         .attr("fill", d => getNodePalette(d).dark);
+
+    // Cập nhật vị trí buttons
+    nodeUpdate.select('.buttons .edit-btn')
+        .attr("transform", d => `translate(${(d.children || d._children) ? d.bboxWidth/2 : 6}, ${(d.children || d._children) ? -d.bboxHeight/2 : -6})`);
 
 
     // 3.3. Node EXIT (Xóa các node cũ)
@@ -313,9 +353,54 @@ function highlightPath(event, d) {
 
 // --- HÀM MỚI: Bỏ highlight ---
 function unhighlightPath(event, d) {
+    if (event.relatedTarget && event.currentTarget.contains(event.relatedTarget)) return;
     // Xóa tất cả các class highlight và dimmed
     g.selectAll('.node').classed('dimmed', false).classed('highlighted', false);
     g.selectAll('.link').classed('dimmed', false).classed('highlighted', false).classed('animated', false);
+}
+
+// --- HÀM MỚI: Hiển thị buttons ---
+function showButtons(event, d) {
+    if (d.depth === 0) return; // Không hiển thị cho root
+    d3.select(event.currentTarget).select('.buttons').style('display', 'block');
+}
+
+// --- HÀM MỚI: Ẩn buttons ---
+function hideButtons(event, d) {
+    if (event.relatedTarget && event.currentTarget.contains(event.relatedTarget)) return;
+    d3.select(event.currentTarget).select('.buttons').style('display', 'none');
+}
+
+// --- HÀM MỚI: Mở menu chỉnh sửa ---
+function openEditMenu(event, d) {
+    event.stopPropagation();
+    currentNode = d;
+    isAdding = false; // Reset flag
+    document.getElementById('edit-node-popup').style.display = 'flex';
+    // Reset về trạng thái ban đầu
+    document.getElementById('action-buttons').style.display = 'flex';
+    document.getElementById('edit-section').style.display = 'none';
+    document.getElementById('delete-section').style.display = 'none';
+}
+
+// --- HÀM MỚI: Xóa node ---
+function removeNode(event, d) {
+    event.stopPropagation();
+    if (d.depth === 0) return; // Không xóa root
+
+    // Xóa khỏi parent
+    const parent = d.parent;
+    if (parent) {
+        if (parent.children) {
+            parent.children = parent.children.filter(child => child !== d);
+        }
+        if (parent._children) {
+            parent._children = parent._children.filter(child => child !== d);
+        }
+    }
+
+    // Cập nhật layout
+    update(parent || dataRoot, dataRoot);
 }
 
 // --- HÀM MỚI: Xử lý drag ---
@@ -473,9 +558,9 @@ function getLinkPath(source, target, sourceWidth, targetWidth) {
     // SỬA LỖI: Thêm `target.data &&` để kiểm tra `target.data`
     // có tồn tại không. Điều này ngăn lỗi khi
     // các node "giả" (o) được dùng trong hiệu ứng enter/exit.
-    if (target.data && target.data.children) { // Nếu target là node cha
+    if (target.data && (target.children || target._children)) { // Nếu target là node cha hoặc lá có con
         targetX = target.y - 8;
-    } else { // Nếu target là node lá
+    } else { // Nếu target là node lá không có con
         targetX = target.y - 6;
     }
 
@@ -848,3 +933,91 @@ async function exportPDF() {
 
 // --- CHẠY HÀM CHÍNH ---
 renderMindmap();
+
+// --- EVENT LISTENERS CHO POPUP ---
+document.getElementById('edit-btn').addEventListener('click', () => {
+    isAdding = false;
+    document.getElementById('action-buttons').style.display = 'none';
+    document.getElementById('edit-section').style.display = 'block';
+    document.getElementById('node-name-input').value = currentNode.data.data.name;
+});
+
+document.getElementById('add-btn').addEventListener('click', () => {
+    isAdding = true;
+    document.getElementById('action-buttons').style.display = 'none';
+    document.getElementById('edit-section').style.display = 'block';
+    document.getElementById('node-name-input').value = '';
+    document.getElementById('node-name-input').placeholder = 'Nhập tên cho node con mới';
+});
+
+document.getElementById('delete-btn').addEventListener('click', () => {
+    document.getElementById('action-buttons').style.display = 'none';
+    document.getElementById('delete-section').style.display = 'block';
+});
+
+document.getElementById('update-btn').addEventListener('click', () => {
+    const name = document.getElementById('node-name-input').value.trim();
+    if (!name) return;
+
+    if (isAdding) {
+        // Thêm node con
+        const newNode = {
+            data: {
+                data: {
+                    id: Date.now().toString(),
+                    name: name,
+                    parentId: currentNode.data.data.id
+                }
+            },
+            children: null,
+            _children: null,
+            depth: currentNode.depth + 1,
+            parent: currentNode
+        };
+
+        if (!currentNode.children) {
+            currentNode.children = [];
+        }
+        currentNode.children.push(newNode);
+        update(currentNode, dataRoot);
+    } else {
+        // Sửa tên
+        currentNode.data.data.name = name;
+        update(currentNode, dataRoot);
+    }
+
+    // Đóng popup
+    document.getElementById('edit-node-popup').style.display = 'none';
+    document.getElementById('node-name-input').value = '';
+    currentNode = null;
+    isAdding = false;
+});
+
+document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+    if (currentNode && currentNode.parent) {
+        const parent = currentNode.parent;
+        if (parent.children) {
+            parent.children = parent.children.filter(child => child !== currentNode);
+        }
+        if (parent._children) {
+            parent._children = parent._children.filter(child => child !== currentNode);
+        }
+        update(dataRoot, dataRoot);
+    }
+    document.getElementById('edit-node-popup').style.display = 'none';
+    document.getElementById('node-name-input').value = '';
+    currentNode = null;
+    isAdding = false;
+});
+
+document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+    document.getElementById('edit-section').style.display = 'none';
+    document.getElementById('action-buttons').style.display = 'flex';
+    isAdding = false;
+});
+
+document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+    document.getElementById('delete-section').style.display = 'none';
+    document.getElementById('action-buttons').style.display = 'flex';
+    isAdding = false;
+});

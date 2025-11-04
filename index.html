@@ -40,7 +40,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/assets/css/style.min.css" />
+    <!-- <link rel="stylesheet" href="/assets/css/style.min.css" /> -->
+    <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 
 <body>
@@ -66,7 +67,34 @@
         </button>
     </div>
 
-    <script src="/assets/js/script.min.js"></script>
+    <!-- Popup chỉnh sửa node -->
+    <div id="edit-node-popup">
+        <div class="popup-content">
+            <h3>Thao tác</h3>
+            <div id="action-buttons">
+                <button id="edit-btn">Sửa tên</button>
+                <button id="add-btn">Thêm node con</button>
+                <button id="delete-btn">Xóa node</button>
+            </div>
+            <div id="edit-section" style="display: none;">
+                <input type="text" id="node-name-input" placeholder="Nhập tên mới">
+                <div class="popup-buttons">
+                    <button id="update-btn">Cập nhật</button>
+                    <button id="cancel-edit-btn">Hủy</button>
+                </div>
+            </div>
+            <div id="delete-section" style="display: none;">
+                <p>Bạn có chắc chắn muốn xóa node này?</p>
+                <div class="popup-buttons">
+                    <button id="confirm-delete-btn">Xác nhận xóa</button>
+                    <button id="cancel-delete-btn">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- <script src="/assets/js/script.min.js"></script> -->
+    <script src="/assets/js/script.js"></script>
 </body>
 
 </html>

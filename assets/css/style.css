@@ -91,7 +91,7 @@ svg {
 }
 
 /* THÊM MỚI: Con trỏ chuột cho các node có thể nhấp */
-.node:not(.leaf) {
+.node:not(.root-node) {
   cursor: pointer;
 }
 
@@ -102,6 +102,15 @@ svg {
   stroke: none;
   dominant-baseline: middle;
   /* Căn giữa text theo chiều dọc */
+}
+
+/* Hover effect cho edit button */
+.edit-btn:hover circle {
+  fill: #495057;
+}
+
+.edit-btn:hover path {
+  stroke: #e9ecef;
 }
 
 /* Thêm style cho màn hình loading */
@@ -170,4 +179,132 @@ svg {
 
 .control-btn.success:hover {
   background: #2b8a3e;
+}
+
+/* Popup chỉnh sửa node */
+#edit-node-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+#edit-node-popup .popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 300px;
+}
+
+#edit-node-popup h3 {
+  margin: 0 0 15px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+#action-buttons button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+#edit-btn {
+  background: #f76707;
+  color: white;
+}
+
+#edit-btn:hover {
+  background: #d9480f;
+}
+
+#add-btn {
+  background: #37b24d;
+  color: white;
+}
+
+#add-btn:hover {
+  background: #2b8a3e;
+}
+
+#delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+#delete-btn:hover {
+  background: #c82333;
+}
+
+#edit-section, #delete-section {
+  text-align: center;
+}
+
+#node-name-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 15px;
+}
+
+.popup-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.popup-buttons button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#update-btn {
+  background: #007bff;
+  color: white;
+}
+
+#update-btn:hover {
+  background: #0056b3;
+}
+
+#confirm-delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+#confirm-delete-btn:hover {
+  background: #c82333;
+}
+
+#cancel-edit-btn, #cancel-delete-btn {
+  background: #868e96;
+  color: white;
+}
+
+#cancel-edit-btn:hover, #cancel-delete-btn:hover {
+  background: #6c757d;
 }
