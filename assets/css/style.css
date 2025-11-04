@@ -262,6 +262,15 @@ svg {
   background: #c82333;
 }
 
+#cancel-action-btn {
+  background: #868e96;
+  color: white;
+}
+
+#cancel-action-btn:hover {
+  background: #6c757d;
+}
+
 #edit-section, #delete-section {
   text-align: center;
 }

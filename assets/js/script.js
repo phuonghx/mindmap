@@ -1021,3 +1021,19 @@ document.getElementById('cancel-delete-btn').addEventListener('click', () => {
     document.getElementById('action-buttons').style.display = 'flex';
     isAdding = false;
 });
+
+document.getElementById('cancel-action-btn').addEventListener('click', () => {
+    document.getElementById('edit-node-popup').style.display = 'none';
+    document.getElementById('node-name-input').value = '';
+    currentNode = null;
+    isAdding = false;
+});
+
+document.getElementById('edit-node-popup').addEventListener('click', (event) => {
+    if (event.target.id === 'edit-node-popup') {
+        document.getElementById('edit-node-popup').style.display = 'none';
+        document.getElementById('node-name-input').value = '';
+        currentNode = null;
+        isAdding = false;
+    }
+});
